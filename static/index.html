@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DigitalSense — Deep AI & Metadata Purge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <header class="app-header">
+        <div class="brand">
+            <div class="logo-shield">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1 class="logo-title">DIGITAL<span>SENSE</span></h1>
+                <p class="tagline">Deep AI & Metadata Cloak</p>
+            </div>
+        </div>
+        <div class="header-badge">
+            <span class="status-dot"></span> 100% Private & In-Memory
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Main Upload Card -->
+        <section id="upload-section" class="glass-card">
+            <div class="intro-box">
+                <h2>Photo & Video Se Metadata Gayab Karein</h2>
+                <p>Instagram aur AI detection tools ke liye C2PA, EXIF, GPS aur camera footprint poori tarah saaf karein.</p>
+            </div>
+
+            <!-- Drop Zone -->
+            <div id="drop-zone" class="drop-zone">
+                <input type="file" id="file-input" multiple accept="video/*,image/*" hidden>
+                <div class="drop-content">
+                    <div class="upload-icon-ring">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <h3>File Drop Karein ya <span class="highlight">Choose File</span></h3>
+                    <p class="format-note">MP4, MOV, MKV, JPG, PNG, WEBP & all formats supported</p>
+                </div>
+            </div>
+
+            <!-- Selected Files List -->
+            <div id="selected-files-container" class="selected-files-container hidden">
+                <div class="section-subheading">
+                    <span>Selected Files (<span id="file-count">0</span>)</span>
+                    <button id="clear-files-btn" class="text-btn">Clear All</button>
+                </div>
+                <div id="files-list" class="files-list"></div>
+            </div>
+
+            <!-- Options & Controls -->
+            <div class="options-group">
+                <div class="switch-card">
+                    <div class="switch-info">
+                        <div class="switch-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m4.93 4.93 4.24 4.24"/>
+                                <path d="m14.83 9.17 4.24-4.24"/>
+                                <path d="m14.83 14.83 4.24 4.24"/>
+                                <path d="m9.17 14.83-4.24 4.24"/>
+                            </svg>
+                            <span>Anti-AI Detection Shield</span>
+                            <span class="badge-rec">Recommended</span>
+                        </div>
+                        <p class="switch-desc">Google SynthID & pixel-level AI fingerprints ko disrupt karta hai bina video quality kharab kiye.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="anti-ai-toggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="start-clean-btn" class="cta-btn" disabled>
+                <span>Deep Clean & Metadata Hatao</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </button>
+        </section>
+
+        <!-- Loading / Scanner State -->
+        <section id="loading-section" class="glass-card hidden">
+            <div class="cyber-radar">
+                <div class="radar-scan"></div>
+                <div class="radar-core">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M2 12h20"/>
+                        <circle cx="12" cy="12" r="8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="loading-textbox">
+                <div class="cyber-tag">PROCESSING // DIGITAL_SENSE</div>
+                <h3 id="quote-heading">Hum aapki file me se metadata nikal rahe hain...</h3>
+                <p id="quote-sub" class="quote-sub">🕵️‍♂️ Digital footprints aur hidden tracker tags scan ho rahe hain.</p>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill"></div>
+            </div>
+
+            <div class="live-strip-console">
+                <div class="console-item active">✓ Stripping EXIF & GPS Coordinates</div>
+                <div class="console-item active">✓ Removing C2PA & AI Generator Manifests</div>
+                <div class="console-item active">✓ Purging Encoder & Hardware Profiles</div>
+                <div class="console-item">⚡ Finalizing Clean Bitexact Output...</div>
+            </div>
+        </section>
+
+        <!-- Success / Download State -->
+        <section id="success-section" class="glass-card hidden">
+            <div class="success-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+
+            <h2 class="success-title">Metadata Successfully Purged! 🎉</h2>
+            <p class="success-subtitle">Aapki file ab 100% clean hai aur bina AI watermark tags ke taiyar hai.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Status</span>
+                    <span class="stat-value text-green">100% Stripped</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">AI Shield</span>
+                    <span id="stat-ai-shield" class="stat-value text-cyan">Active</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Quality Loss</span>
+                    <span class="stat-value">0% (Lossless)</span>
+                </div>
+            </div>
+
+            <div class="stripped-items-box">
+                <h4>Khatam kiye gaye tags:</h4>
+                <ul>
+                    <li>✓ Device & Camera IDs (Apple, Google, Canon, etc.)</li>
+                    <li>✓ GPS Location & Coordinates</li>
+                    <li>✓ Creation Timestamps & Modified Dates</li>
+                    <li>✓ C2PA / Content Credentials & AI Generator Signatures</li>
+                    <li>✓ Encoder & Editing Software Markers</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <a id="download-btn" class="cta-btn download-btn" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Cleaned File Download Karein</span>
+                </a>
+                <button id="reset-btn" class="secondary-btn">
+                    Dusri File Clean Karein
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Built with <strong>DigitalSense</strong> Core • Safe, Fast & Secure • No Files Stored</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

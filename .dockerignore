@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+temp/
+.git
+.gitignore
+*.mp4
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+.env
+.venv
+env/
+venv/
