@@ -41,7 +41,7 @@
 
             <!-- Drop Zone -->
             <div id="drop-zone" class="drop-zone">
-                <input type="file" id="file-input" multiple accept="video/*,image/*" hidden>
+                <input type="file" id="file-input" multiple accept="video/*,image/*,.heic,.heif,.avif,.mov,.mp4" hidden>
                 <div class="drop-content">
                     <div class="upload-icon-ring">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -51,7 +51,7 @@
                         </svg>
                     </div>
                     <h3>File Drop Karein ya <span class="highlight">Choose File</span></h3>
-                    <p class="format-note">MP4, MOV, MKV, JPG, PNG, WEBP & all formats supported</p>
+                    <p class="format-note">MP4, iPhone MOV, HEIC, JPG, PNG, WEBP & All Formats</p>
                 </div>
             </div>
 
@@ -140,6 +140,9 @@
             <h2 class="success-title">Metadata Successfully Purged! 🎉</h2>
             <p class="success-subtitle">Aapki file ab 100% clean hai aur bina AI watermark tags ke taiyar hai.</p>
 
+            <!-- Media Preview Container -->
+            <div id="media-preview-container" class="media-preview-container hidden"></div>
+
             <div class="stats-grid">
                 <div class="stat-card">
                     <span class="stat-label">Status</span>
@@ -159,23 +162,18 @@
                 <h4>Khatam kiye gaye tags:</h4>
                 <ul>
                     <li>✓ Device & Camera IDs (Apple, Google, Canon, etc.)</li>
-                    <li>✓ GPS Location & Coordinates</li>
+                    <li>✓ GPS Location, Gyro Tracks & Coordinates</li>
                     <li>✓ Creation Timestamps & Modified Dates</li>
-                    <li>✓ C2PA / Content Credentials & AI Generator Signatures</li>
+                    <li>✓ C2PA / Content Credentials & AI Signatures</li>
                     <li>✓ Encoder & Editing Software Markers</li>
                 </ul>
             </div>
 
-            <div class="action-buttons">
-                <a id="download-btn" class="cta-btn download-btn" download>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                    <span>Cleaned File Download Karein</span>
-                </a>
-                <button id="reset-btn" class="secondary-btn">
+            <!-- Single or Multiple Download Buttons -->
+            <div id="downloads-list" class="action-buttons"></div>
+
+            <div style="margin-top: 1rem;">
+                <button id="reset-btn" class="secondary-btn" style="width: 100%;">
                     Dusri File Clean Karein
                 </button>
             </div>

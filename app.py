@@ -1,5 +1,6 @@
 import os
 import shutil
+import time
 import uuid
 import zipfile
 from pathlib import Path
@@ -10,9 +11,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
-from cleaner import process_file, VIDEO_EXTENSIONS, IMAGE_EXTENSIONS
+from cleaner import process_file, detect_file_type
 
-app = FastAPI(title="DigitalSense - Deep AI & Metadata Purge", version="1.0.0")
+app = FastAPI(title="DigitalSense - Deep AI & Metadata Purge", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,18 +28,19 @@ STATIC_DIR = BASE_DIR / "static"
 TEMP_DIR = BASE_DIR / "temp"
 TEMP_DIR.mkdir(exist_ok=True)
 
-def remove_temp_file(path: str):
+def cleanup_old_sessions():
+    """Removes temporary session directories older than 1 hour."""
+    now = time.time()
     try:
-        if os.path.isdir(path):
-            shutil.rmtree(path, ignore_errors=True)
-        elif os.path.exists(path):
-            os.remove(path)
+        for item in TEMP_DIR.iterdir():
+            if item.is_dir() and (now - item.stat().st_mtime > 3600):
+                shutil.rmtree(item, ignore_errors=True)
     except Exception:
         pass
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "app": "DigitalSense"}
+    return {"status": "ok", "app": "DigitalSense", "version": "2.0.0"}
 
 @app.post("/api/clean")
 async def clean_endpoint(
@@ -46,80 +48,132 @@ async def clean_endpoint(
     files: List[UploadFile] = File(...),
     anti_ai: bool = Form(False)
 ):
-    if not files:
-        raise HTTPException(status_code=400, detail="No files uploaded.")
+    background_tasks.add_task(cleanup_old_sessions)
 
-    session_id = str(uuid.uuid4())[:8]
+    if not files:
+        raise HTTPException(status_code=400, detail="Koi file upload nahi ki gayi.")
+
+    session_id = uuid.uuid4().hex[:10]
     work_dir = TEMP_DIR / session_id
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    processed_files = []
-    
+    processed_items = []
+
     try:
         for uploaded_file in files:
-            orig_name = uploaded_file.filename or "unnamed_file"
-            ext = Path(orig_name).suffix.lower()
-            if ext not in VIDEO_EXTENSIONS and ext not in IMAGE_EXTENSIONS:
+            orig_name = uploaded_file.filename or "media_file"
+            orig_name = os.path.basename(orig_name)
+            stem = Path(orig_name).stem or "clean"
+            ext = Path(orig_name).suffix or ".bin"
+
+            in_path = work_dir / f"input_{orig_name}"
+
+            # Stream uploaded chunks to disk to preserve memory
+            with open(in_path, "wb") as buffer:
+                while chunk := await uploaded_file.read(1024 * 1024):
+                    buffer.write(chunk)
+
+            # Detect file type
+            ftype = detect_file_type(str(in_path))
+            if ftype == "unknown":
                 continue
 
-            stem = Path(orig_name).stem
-            in_path = work_dir / f"orig_{orig_name}"
-            out_filename = f"{stem}_clean{ext}"
-            out_path = work_dir / out_filename
+            target_ext = ".mp4" if ftype == "video" else ext
+            target_out_name = f"{stem}_clean{target_ext}"
+            out_path = work_dir / target_out_name
 
-            # Save uploaded content
-            with open(in_path, "wb") as buffer:
-                shutil.copyfileobj(uploaded_file.file, buffer)
-
-            # Process / Clean
+            # Process file
             stats = process_file(str(in_path), str(out_path), anti_ai=anti_ai)
-            stats["filename"] = out_filename
-            stats["original_filename"] = orig_name
-            stats["file_path"] = str(out_path)
-            processed_files.append(stats)
+            clean_filename = stats["output_filename"]
 
-        if not processed_files:
+            processed_items.append({
+                "original_name": orig_name,
+                "clean_filename": clean_filename,
+                "file_type": stats["file_type"],
+                "original_size": stats["original_size"],
+                "clean_size": stats["clean_size"],
+                "anti_ai_applied": stats["anti_ai_applied"],
+                "metadata_stripped": stats["metadata_stripped"],
+                "download_url": f"/api/download/{session_id}/{clean_filename}",
+                "preview_url": f"/api/preview/{session_id}/{clean_filename}"
+            })
+
+            # Clean raw input file immediately to save disk
+            if in_path.exists():
+                in_path.unlink()
+
+        if not processed_items:
             shutil.rmtree(work_dir, ignore_errors=True)
-            raise HTTPException(status_code=400, detail="No supported image or video files found.")
-
-        # If single file, return direct download link or file
-        if len(processed_files) == 1:
-            item = processed_files[0]
-            # Schedule folder cleanup after 15 minutes or background task
-            # We return file with custom headers containing stats
-            headers = {
-                "X-Original-Size": str(item["original_size"]),
-                "X-Clean-Size": str(item["clean_size"]),
-                "X-File-Type": item["file_type"],
-                "Access-Control-Expose-Headers": "Content-Disposition, X-Original-Size, X-Clean-Size, X-File-Type"
-            }
-            background_tasks.add_task(remove_temp_file, str(work_dir))
-            return FileResponse(
-                path=item["file_path"],
-                filename=item["filename"],
-                headers=headers
+            raise HTTPException(
+                status_code=400, 
+                detail="Supported photo ya video format nahi mila. Kripya valid media file upload karein."
             )
-        else:
-            # Multi-file: package into ZIP
+
+        # If multiple files, create ZIP
+        zip_url = None
+        if len(processed_items) > 1:
             zip_filename = f"DigitalSense_Cleaned_{session_id}.zip"
             zip_path = work_dir / zip_filename
             with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zipf:
-                for item in processed_files:
-                    zipf.write(item["file_path"], arcname=item["filename"])
+                for item in processed_items:
+                    file_on_disk = work_dir / item["clean_filename"]
+                    if file_on_disk.exists():
+                        zipf.write(file_on_disk, arcname=item["clean_filename"])
+            zip_url = f"/api/download/{session_id}/{zip_filename}"
 
-            background_tasks.add_task(remove_temp_file, str(work_dir))
-            headers = {
-                "Access-Control-Expose-Headers": "Content-Disposition"
-            }
-            return FileResponse(
-                path=str(zip_path),
-                filename=zip_filename,
-                headers=headers
-            )
+        return JSONResponse({
+            "success": True,
+            "session_id": session_id,
+            "items": processed_items,
+            "zip_url": zip_url,
+            "total_files": len(processed_items)
+        })
 
+    except HTTPException:
+        raise
     except Exception as e:
         shutil.rmtree(work_dir, ignore_errors=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Processing error: {str(e)}")
+
+@app.get("/api/download/{session_id}/{filename}")
+def download_file(session_id: str, filename: str):
+    file_path = TEMP_DIR / session_id / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File expire ho gayi ya nahi mili.")
+
+    # Determine media type
+    ext = file_path.suffix.lower()
+    media_type = "application/octet-stream"
+    if ext == ".mp4":
+        media_type = "video/mp4"
+    elif ext in (".jpg", ".jpeg"):
+        media_type = "image/jpeg"
+    elif ext == ".png":
+        media_type = "image/png"
+    elif ext == ".webp":
+        media_type = "image/webp"
+    elif ext == ".zip":
+        media_type = "application/zip"
+
+    return FileResponse(
+        path=str(file_path),
+        filename=filename,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
+
+@app.get("/api/preview/{session_id}/{filename}")
+def preview_file(session_id: str, filename: str):
+    file_path = TEMP_DIR / session_id / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File expire ho gayi ya nahi mili.")
+
+    ext = file_path.suffix.lower()
+    media_type = "video/mp4" if ext == ".mp4" else "image/jpeg"
+    return FileResponse(
+        path=str(file_path),
+        media_type=media_type
+    )
 
 # Mount static folder
 app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
