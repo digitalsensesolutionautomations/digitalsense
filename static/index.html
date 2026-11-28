@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DigitalSense — Deep AI & Metadata Purge</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>DigitalSense — Deep AI & Metadata Cloak</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3.0.0">
 </head>
 <body>
     <div class="ambient-glow glow-1"></div>
@@ -23,25 +26,34 @@
             </div>
             <div class="brand-text">
                 <h1 class="logo-title">DIGITAL<span>SENSE</span></h1>
-                <p class="tagline">Deep AI & Metadata Cloak</p>
+                <p class="tagline">Deep AI & Metadata Cloak v3.0</p>
             </div>
         </div>
         <div class="header-badge">
-            <span class="status-dot"></span> 100% Private & In-Memory
+            <span class="status-dot"></span> Zero-Trace Engine
         </div>
     </header>
 
     <main class="main-container">
+        <!-- Inline Error Banner (No ugly browser alert popups!) -->
+        <div id="error-banner" class="error-banner hidden">
+            <div class="error-banner-text">
+                <strong>⚠️ Dhyan dein:</strong>
+                <span id="error-message"></span>
+            </div>
+            <button id="close-error-btn" class="error-close-btn" type="button">✕</button>
+        </div>
+
         <!-- Main Upload Card -->
         <section id="upload-section" class="glass-card">
             <div class="intro-box">
-                <h2>Photo & Video Se Metadata Gayab Karein</h2>
-                <p>Instagram aur AI detection tools ke liye C2PA, EXIF, GPS aur camera footprint poori tarah saaf karein.</p>
+                <h2>Photo & Video Se AI + Metadata Gayab Karein</h2>
+                <p>C2PA manifests, SynthID headers, EXIF, GPS, Apple sensor tracks aur SEI encoder tags 100% saaf karein.</p>
             </div>
 
             <!-- Drop Zone -->
             <div id="drop-zone" class="drop-zone">
-                <input type="file" id="file-input" multiple accept="video/*,image/*,.heic,.heif,.avif,.mov,.mp4" hidden>
+                <input type="file" id="file-input" multiple accept="video/*,image/*,.heic,.heif,.avif,.mov,.mp4,.mkv,.webm,.avi,.m4v,.3gp,.tiff,.bmp" hidden>
                 <div class="drop-content">
                     <div class="upload-icon-ring">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -50,8 +62,8 @@
                             <line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
                     </div>
-                    <h3>File Drop Karein ya <span class="highlight">Choose File</span></h3>
-                    <p class="format-note">MP4, iPhone MOV, HEIC, JPG, PNG, WEBP & All Formats</p>
+                    <h3>Photo ya Video Drop Karein ya <span class="highlight">Select File</span></h3>
+                    <p class="format-note">MP4, iPhone MOV, HEIC, JPG, PNG, WEBP, MKV, AVI — Sabhi Formats Supported</p>
                 </div>
             </div>
 
@@ -59,7 +71,7 @@
             <div id="selected-files-container" class="selected-files-container hidden">
                 <div class="section-subheading">
                     <span>Selected Files (<span id="file-count">0</span>)</span>
-                    <button id="clear-files-btn" class="text-btn">Clear All</button>
+                    <button id="clear-files-btn" class="text-btn" type="button">Sab Hatao</button>
                 </div>
                 <div id="files-list" class="files-list"></div>
             </div>
@@ -76,10 +88,10 @@
                                 <path d="m14.83 14.83 4.24 4.24"/>
                                 <path d="m9.17 14.83-4.24 4.24"/>
                             </svg>
-                            <span>Anti-AI Pixel Shield</span>
-                            <span class="badge-rec" style="background: linear-gradient(135deg, #00f2fe, #4facfe);">Optional</span>
+                            <span>Deep Pixel Re-Encode (Extra AI Shield)</span>
+                            <span class="badge-opt">Optional</span>
                         </div>
-                        <p class="switch-desc">Google SynthID & pixel-level AI watermarks ko disrupt karta hai (Off hone par instant lossless metadata purge hoga).</p>
+                        <p class="switch-desc">Default OFF me bhi C2PA, SynthID header, SEI aur EXIF 100% lossless hat jaate hain (Super Fast). Pixel-level re-encode ke liye ON karein.</p>
                     </div>
                     <label class="toggle-switch">
                         <input type="checkbox" id="anti-ai-toggle">
@@ -89,7 +101,7 @@
             </div>
 
             <!-- Action Button -->
-            <button id="start-clean-btn" class="cta-btn" disabled>
+            <button id="start-clean-btn" class="cta-btn" type="button" disabled>
                 <span>Deep Clean & Metadata Hatao</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <line x1="5" y1="12" x2="19" y2="12"/>
@@ -111,20 +123,26 @@
             </div>
 
             <div class="loading-textbox">
-                <div class="cyber-tag">PROCESSING // DIGITAL_SENSE</div>
+                <div id="phase-badge" class="cyber-tag">UPLOADING // DIGITAL_SENSE</div>
                 <h3 id="quote-heading">Hum aapki file me se metadata nikal rahe hain...</h3>
-                <p id="quote-sub" class="quote-sub">🕵️‍♂️ Digital footprints aur hidden tracker tags scan ho rahe hain.</p>
+                <p id="quote-sub" class="quote-sub">🕵️‍♂️ Digital footprints aur hidden AI tags scan ho rahe hain.</p>
             </div>
 
-            <div class="progress-bar-container">
-                <div class="progress-bar-fill"></div>
+            <div class="progress-wrapper">
+                <div class="progress-meta">
+                    <span id="live-step-label">Preparing upload...</span>
+                    <span id="live-percent-label">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar-fill" class="progress-bar-fill-real" style="width: 5%;"></div>
+                </div>
             </div>
 
             <div class="live-strip-console">
-                <div class="console-item active">✓ Stripping EXIF & GPS Coordinates</div>
-                <div class="console-item active">✓ Removing C2PA & AI Generator Manifests</div>
-                <div class="console-item active">✓ Purging Encoder & Hardware Profiles</div>
-                <div class="console-item">⚡ Finalizing Clean Bitexact Output...</div>
+                <div id="step-1" class="console-item active">⚡ Streaming media safely to DigitalSense engine...</div>
+                <div id="step-2" class="console-item">○ Erasing EXIF, XMP, GPS & Apple Sensor Tracks</div>
+                <div id="step-3" class="console-item">○ Destroying C2PA, JUMBF & H.264/HEVC SEI AI Tags</div>
+                <div id="step-4" class="console-item">○ Verifying Zero-Trace Clean Output</div>
             </div>
         </section>
 
@@ -137,53 +155,47 @@
                 </svg>
             </div>
 
-            <h2 class="success-title">Metadata Successfully Purged! 🎉</h2>
-            <p class="success-subtitle">Aapki file ab 100% clean hai aur bina AI watermark tags ke taiyar hai.</p>
+            <h2 class="success-title">100% Deep Cleaned & Verified! 🎉</h2>
+            <p class="success-subtitle">Aapki file se saare AI tags, C2PA manifests aur device metadata mita diye gaye hain.</p>
 
             <!-- Media Preview Container -->
             <div id="media-preview-container" class="media-preview-container hidden"></div>
 
             <div class="stats-grid">
                 <div class="stat-card">
-                    <span class="stat-label">Status</span>
-                    <span class="stat-value text-green">100% Stripped</span>
+                    <span class="stat-label">Forensic Check</span>
+                    <span id="stat-forensic" class="stat-value text-green">0 AI Traces Left</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-label">AI Shield</span>
-                    <span id="stat-ai-shield" class="stat-value text-cyan">Active</span>
+                    <span class="stat-label">Clean Mode</span>
+                    <span id="stat-ai-shield" class="stat-value text-cyan">Bitexact Lossless</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-label">Quality Loss</span>
-                    <span class="stat-value">0% (Lossless)</span>
+                    <span class="stat-label">File Size</span>
+                    <span id="stat-size-diff" class="stat-value">—</span>
                 </div>
             </div>
 
             <div class="stripped-items-box">
-                <h4>Khatam kiye gaye tags:</h4>
-                <ul>
-                    <li>✓ Device & Camera IDs (Apple, Google, Canon, etc.)</li>
-                    <li>✓ GPS Location, Gyro Tracks & Coordinates</li>
-                    <li>✓ Creation Timestamps & Modified Dates</li>
-                    <li>✓ C2PA / Content Credentials & AI Signatures</li>
-                    <li>✓ Encoder & Editing Software Markers</li>
-                </ul>
+                <h4 id="stripped-box-title">Scan & Destroy Report:</h4>
+                <ul id="stripped-items-list"></ul>
             </div>
 
             <!-- Single or Multiple Download Buttons -->
             <div id="downloads-list" class="action-buttons"></div>
 
-            <div style="margin-top: 1rem;">
-                <button id="reset-btn" class="secondary-btn" style="width: 100%;">
-                    Dusri File Clean Karein
+            <div style="margin-top: 0.85rem;">
+                <button id="reset-btn" class="secondary-btn" type="button" style="width: 100%;">
+                    + Dusri Photo / Video Clean Karein
                 </button>
             </div>
         </section>
     </main>
 
     <footer class="app-footer">
-        <p>Built with <strong>DigitalSense</strong> Core • Safe, Fast & Secure • No Files Stored</p>
+        <p>Powered by <strong>DigitalSense v3.0</strong> • Deep AI & Metadata Cloak • Auto-Purged Storage</p>
     </footer>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=3.0.0"></script>
 </body>
 </html>
