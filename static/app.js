@@ -167,14 +167,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: formData
             });
 
-            // Safe response parsing
+            // Bulletproof response parsing
+            let rawText = '';
+            try {
+                rawText = await response.text();
+            } catch (netErr) {
+                throw new Error('Connection interrupted. Kripya connection check karke dobara try karein.');
+            }
+
+            if (!rawText || rawText.trim() === '') {
+                if (response.status === 502 || response.status === 504) {
+                    throw new Error('Server timeout: File process hone me zyada samay lag gaya. "Anti-AI" option band karke try karein (jo instant & lossless hai).');
+                }
+                throw new Error(`Server se khali response aaya (Status ${response.status}). Kripya dobara try karein.`);
+            }
+
             let resData = null;
-            const contentType = response.headers.get('content-type') || '';
-            if (contentType.includes('application/json')) {
-                resData = await response.json();
-            } else {
-                const text = await response.text();
-                throw new Error(text || `Server error (${response.status})`);
+            try {
+                resData = JSON.parse(rawText);
+            } catch (jsonErr) {
+                if (response.status === 502 || response.status === 504) {
+                    throw new Error('Server timeout: File process hone me zyada samay lag gaya. "Anti-AI" option band karke try karein.');
+                }
+                throw new Error(`Server error (${response.status}): ${rawText.substring(0, 150)}`);
             }
 
             if (!response.ok || !resData.success) {
